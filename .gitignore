@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+outputs/
+data/
+hf_release/
+*.wav
+*.flac
+*.mp3
+*.parquet
+*.log
+.DS_Store
