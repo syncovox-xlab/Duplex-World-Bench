@@ -72,8 +72,12 @@ def simulate_echo(
         delay_ms = float(rng.uniform(10.0, 150.0))
     delay_samples = int(round(delay_ms * sr / 1000.0))
 
-    # Soft-clipping loudspeaker nonlinearity
-    nonlinear = np.tanh(drive * ref_wav.astype(np.float64)) / np.tanh(drive)
+    # Realistic loudspeaker asymmetric nonlinearity (odd tanh saturation + even 2nd-order harmonic + slow gain drift)
+    x_f = ref_wav.astype(np.float64)
+    t_axis = np.linspace(0.0, 1.0, len(x_f), dtype=np.float64)
+    drift_db = float(rng.uniform(-1.5, 1.5)) * np.sin(2.0 * np.pi * float(rng.uniform(0.3, 1.1)) * t_axis + float(rng.uniform(0.0, 6.28)))
+    gain_mod = 10.0 ** (drift_db / 20.0)
+    nonlinear = (np.tanh(drive * x_f) / np.tanh(drive) + 0.12 * (x_f ** 2)) * gain_mod
 
     if rir is None:
         rir = generate_synthetic_rir(rng, rt60_sec=rt60_sec, sr=sr, direct_to_reverb_db=2.0)
